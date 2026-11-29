@@ -8,7 +8,11 @@ load_dotenv(BASE_DIR / ".env")
 def _resolve_db_url():
     env_url = os.getenv("DATABASE_URL", "").strip()
     if env_url:
+        # Render provides postgres:// but SQLAlchemy needs postgresql://
+        if env_url.startswith("postgres://"):
+            env_url = env_url.replace("postgres://", "postgresql://", 1)
         return env_url
+        
     db_file = (BASE_DIR / "instance" / "sol_portal.db").resolve()
     return f"sqlite:///{db_file.as_posix()}"
 
