@@ -1,18 +1,15 @@
-import os
 from datetime import date
-from app import create_app
 from extensions import db
-from models import UserAccount, Faculty, AcademicSession, Programme, Student, Allocation, MarksRecord
+from models import (
+    UserAccount, Faculty, AcademicSession, Programme, Student,
+    Allocation, MarksRecord,
+)
 
-env = os.getenv("FLASK_ENV", "development").lower()
-if env not in ("development", "production", "testing"):
-    env = "development"
-app = create_app(env)
-
-with app.app_context():
+def seed_database():
+    """Seeds the database with initial data."""
     if UserAccount.query.first():
         print("Data already exists — skipping seed.")
-        raise SystemExit(0)
+        return
 
     tic = UserAccount(full_name="TIC Administrator", email="admin@sol.du.ac.in", role="TIC", is_active=True)
     tic.set_password("Admin@12345")
@@ -29,7 +26,7 @@ with app.app_context():
         ("Dr. Sunita Rao", "external2@sol.du.ac.in", "EXTERNAL", "EMP-E-002"),
     ]
     for name, email, cat, code in faculty_defs:
-        u = UserAccount(full_name=name, email=email, role="INTERNAL" if cat == "INTERNAL" else "EXTERNAL", is_active=True)
+        u = UserAccount(full_name=name, email=email, role=cat, is_active=True)
         u.set_password("Password@123")
         db.session.add(u)
         db.session.flush()
@@ -73,9 +70,4 @@ with app.app_context():
             db.session.add(MarksRecord(student_id=s.student_id, faculty_id=i_fac.faculty_id, category="INTERNAL", submission_status="DRAFT"))
             db.session.add(MarksRecord(student_id=s.student_id, faculty_id=e_fac.faculty_id, category="EXTERNAL", submission_status="DRAFT"))
     db.session.commit()
-
     print("Seed complete.")
-    print("  TIC:       admin@sol.du.ac.in / Admin@12345")
-    print("  Internal:  internal1@sol.du.ac.in / Password@123")
-    print("  External:  external1@sol.du.ac.in / Password@123")
-    print("  Principal: principal@sol.du.ac.in / Password@123")

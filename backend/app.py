@@ -32,6 +32,33 @@ def create_app(config_name: str = "default") -> Flask:
     @app.errorhandler(500)
     def server_error(_): return jsonify({"error": "Internal server error"}), 500
 
+# ... (existing code in app.py) ...
+
+    @app.errorhandler(500)
+    def server_error(_):
+        return jsonify({"error": "Internal server error"}), 500
+
+    # --- TEMPORARY ROUTE TO SEED THE DATABASE ON RENDER ---
+    @app.route("/api/admin/seed-database", methods=["GET"])
+    def run_seed():
+        # This is a simple security check to prevent unauthorized access.
+        # You can use any secret string you like.
+        secret = request.args.get('secret')
+        if secret != 'sol-seed-2026':
+            return jsonify({"error": "Unauthorized"}), 401
+        
+        from seed import seed_database
+        try:
+            seed_database()
+            return jsonify({"message": "Database seeded successfully!"}), 200
+        except Exception as e:
+            return jsonify({"error": str(e)}), 500
+
+    with app.app_context():
+        db.create_all()
+
+    return app
+
     with app.app_context():
         db.create_all()
 
