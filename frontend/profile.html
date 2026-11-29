@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>My Profile — SOL Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="app-body">
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="mobile-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+    <div class="brand"><span class="brand-mark">SOL</span><div><div class="brand-title">Dissertation Marks Portal</div><div class="brand-sub">University of Delhi · CDOE</div></div></div>
+  </div>
+  <div class="topbar-right">
+    <span class="role-badge" id="roleBadge"></span>
+    <span class="user-name" id="userName"></span>
+    <a href="#" class="topbar-link logout" onclick="logout();return false;">Sign out</a>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <nav id="sidebarNav">
+      <!-- Sidebar will load dynamically based on role -->
+    </nav>
+  </aside>
+  <main class="content">
+    <h2 class="page-title">My Profile</h2>
+    
+    <div class="card-panel" style="max-width:500px;">
+      <h3 class="section-title">Update Password</h3>
+      <div id="msgBox" class="flash" style="display:none;"></div>
+      
+      <form onsubmit="changePassword(event)">
+        <label class="form-label">Current Password</label>
+        <input type="password" id="currPass" class="form-control" required>
+        
+        <label class="form-label mt-3">New Password</label>
+        <input type="password" id="newPass" class="form-control" required minlength="6">
+        
+        <button type="submit" class="btn-primary w-100 mt-4">Update Password</button>
+      </form>
+    </div>
+  </main>
+</div>
+
+<script src="config.js"></script><script src="api.js"></script><script src="auth.js"></script>
+<script>
+  const u = guard(); 
+  if (u) {
+    document.getElementById("userName").textContent = u.full_name;
+    document.getElementById("roleBadge").textContent = u.role;
+    
+    const links = {
+      TIC: `<a href="admin.html">Dashboard</a><a href="profile.html" class="active">Profile</a>`,
+      INTERNAL: `<a href="faculty.html">Dashboard</a><a href="profile.html" class="active">Profile</a>`,
+      EXTERNAL: `<a href="faculty.html">Dashboard</a><a href="profile.html" class="active">Profile</a>`,
+      PRINCIPAL: `<a href="principal.html">Dashboard</a><a href="profile.html" class="active">Profile</a>`
+    };
+    document.getElementById("sidebarNav").innerHTML = links[u.role] || "";
+  }
+
+  async function changePassword(e) {
+    e.preventDefault();
+    const msg = document.getElementById("msgBox");
+    msg.style.display = "none";
+    
+    const res = await apiFetch("/auth/change-password", {
+      method: "POST",
+      body: {
+        current_password: document.getElementById("currPass").value,
+        new_password: document.getElementById("newPass").value
+      }
+    });
+    
+    msg.style.display = "block";
+    if (res.ok) {
+      msg.className = "flash flash-success";
+      msg.textContent = "Password updated successfully!";
+      document.getElementById("currPass").value = "";
+      document.getElementById("newPass").value = "";
+    } else {
+      msg.className = "flash flash-danger";
+      msg.textContent = res.data.error || "Failed to update password";
+    }
+  }
+</script>
+</body>
+</html>

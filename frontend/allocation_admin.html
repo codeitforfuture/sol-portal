@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Student Allocation — SOL Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="app-body">
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="mobile-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+    <div class="brand"><span class="brand-mark">SOL</span><div><div class="brand-title">Dissertation Marks Portal</div><div class="brand-sub">University of Delhi · CDOE</div></div></div>
+  </div>
+  <div class="topbar-right">
+    <span class="role-badge">TIC</span>
+    <span class="user-name" id="userName"></span>
+    <a href="profile.html" class="topbar-link">Profile</a>
+    <a href="#" class="topbar-link logout" onclick="logout();return false;">Sign out</a>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <nav>
+      <a href="admin.html">Dashboard</a>
+      <a href="sessions.html">Academic Sessions</a>
+      <a href="students.html">Students</a>
+      <a href="faculty_admin.html">Faculty</a>
+      <a href="allocation_admin.html" class="active">Student Allocation</a>
+      <a href="review_admin.html">Review &amp; Approval</a>
+      <a href="reports.html">Reports</a>
+      <a href="audit_admin.html">Audit Logs</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <h2 class="page-title">Student Allocation</h2>
+    <div id="errorBox" class="flash flash-danger" style="display:none;"></div>
+
+    <div class="card-panel mt-4">
+      <p class="muted" style="margin-bottom:15px;">Select a faculty member from the dropdowns. Changes are saved automatically. Capacity is limited to 20 students per faculty.</p>
+      <div class="table-responsive">
+        <table class="data-table" id="allocTable">
+          <thead>
+            <tr><th>Enrollment</th><th>Student Name</th><th>Internal Faculty</th><th>External Faculty</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+<script src="config.js"></script><script src="api.js"></script><script src="auth.js"></script><script src="allocation_admin.js"></script>
+<script>initAllocationPage();</script>
+</body>
+</html>

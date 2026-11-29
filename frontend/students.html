@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Students — SOL Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="app-body">
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="mobile-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+    <div class="brand"><span class="brand-mark">SOL</span><div><div class="brand-title">Dissertation Marks Portal</div><div class="brand-sub">University of Delhi · CDOE</div></div></div>
+  </div>
+  <div class="topbar-right">
+    <span class="role-badge">TIC</span>
+    <span class="user-name" id="userName"></span>
+    <a href="profile.html" class="topbar-link">Profile</a>
+    <a href="#" class="topbar-link logout" onclick="logout();return false;">Sign out</a>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <nav>
+      <a href="admin.html">Dashboard</a>
+      <a href="sessions.html">Academic Sessions</a>
+      <a href="students.html" class="active">Students</a>
+      <a href="faculty_admin.html">Faculty</a>
+      <a href="allocation_admin.html">Student Allocation</a>
+      <a href="review_admin.html">Review &amp; Approval</a>
+      <a href="reports.html">Reports</a>
+      <a href="audit_admin.html">Audit Logs</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+      <h2 class="page-title" style="margin:0;">Student Management</h2>
+      <div style="display:flex; gap:10px;">
+        <button class="btn-primary" style="background:var(--muted);" onclick="downloadTemplate()">Download Template</button>
+        <button class="btn-primary" style="background:var(--navy-light);" onclick="document.getElementById('excelFile').click()">Upload Excel</button>
+        <input type="file" id="excelFile" accept=".xlsx" style="display:none;" onchange="handleExcelUpload(event)">
+        <button class="btn-primary" onclick="openAddModal()">Add Student</button>
+      </div>
+    </div>
+    
+    <div id="errorBox" class="flash flash-danger" style="display:none; margin-top:20px;"></div>
+
+    <div class="card-panel mt-4">
+      <div class="table-responsive">
+        <table class="data-table" id="studentsTable">
+          <thead><tr><th>Enrollment</th><th>Name</th><th>Programme</th><th>UPC</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal for Excel Preview -->
+<div class="modal-overlay" id="previewModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <div class="modal-title">Import Preview</div>
+      <button class="modal-close" onclick="closeModal('previewModal')">&times;</button>
+    </div>
+    <p class="muted" style="margin-bottom:15px;">Review the data below. Invalid rows (in red) will not be imported.</p>
+    <div class="table-responsive">
+      <table class="data-table" id="previewTable" style="font-size:12px;">
+        <thead><tr><th>Row</th><th>Name</th><th>Enrollment</th><th>Programme</th><th>Status</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div style="margin-top:20px; text-align:right;">
+      <button class="btn-primary" style="background:#6b7a90;" onclick="closeModal('previewModal')">Cancel</button>
+      <button class="btn-primary" id="confirmImportBtn" onclick="confirmImport()">Confirm Import</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal for Add Student -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal-content" style="max-width:500px;">
+    <div class="modal-header">
+      <div class="modal-title">Add New Student</div>
+      <button class="modal-close" onclick="closeModal('addModal')">&times;</button>
+    </div>
+    <form id="addStudentForm" onsubmit="submitStudent(event)">
+      <label class="form-label">Student Name</label>
+      <input class="form-control" id="addName" required>
+      <label class="form-label mt-3">Enrollment No</label>
+      <input class="form-control" id="addEnrollment" required>
+      <label class="form-label mt-3">SOL Roll No</label>
+      <input class="form-control" id="addRoll">
+      <label class="form-label mt-3">Programme Code (e.g. BAE)</label>
+      <input class="form-control" id="addProg" required>
+      <label class="form-label mt-3">UPC</label>
+      <input class="form-control" id="addUpc">
+      <label class="form-label mt-3">Subject</label>
+      <input class="form-control" id="addSubject">
+      <button type="submit" class="btn-primary w-100 mt-4">Save Student</button>
+    </form>
+  </div>
+</div>
+
+<script src="config.js"></script><script src="api.js"></script><script src="auth.js"></script><script src="students.js"></script>
+<script>initStudentsPage();</script>
+</body>
+</html>

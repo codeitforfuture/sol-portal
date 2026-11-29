@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Faculty Dashboard — SOL Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="app-body">
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="mobile-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+    <div class="brand"><span class="brand-mark">SOL</span><div><div class="brand-title">Dissertation Marks Portal</div><div class="brand-sub">University of Delhi · CDOE</div></div></div>
+  </div>
+  <div class="topbar-right">
+    <span class="role-badge" id="roleBadge"></span>
+    <span class="user-name" id="userName"></span>
+    <a href="profile.html" class="topbar-link">Profile</a>
+    <a href="#" class="topbar-link logout" onclick="logout();return false;">Sign out</a>
+  </div>
+</header>
+<div class="layout">
+   <aside class="sidebar">
+    <nav>
+      <a href="#" onclick="event.preventDefault(); filterTable('all', this)" class="active">Dashboard</a>
+      <a href="#" onclick="event.preventDefault(); filterTable('pending', this)">My Students (Pending)</a>
+      <a href="#" onclick="event.preventDefault(); filterTable('draft', this)">Enter Marks (Drafts)</a>
+      <a href="#" onclick="event.preventDefault(); filterTable('returned', this)">Returned Marks</a>
+      <a href="#" onclick="event.preventDefault(); filterTable('submitted', this)">Submission History</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <h2 class="page-title">Faculty Dashboard</h2>
+    <div id="errorBox" class="flash flash-danger" style="display:none"></div>
+    <div class="stats-grid" id="statsGrid"></div>
+    
+    <div class="card-panel mt-4">
+      <h3 class="section-title">My Allocated Students</h3>
+      <div class="table-responsive">
+        <table class="data-table" id="studentsTable">
+          <thead><tr><th>Enrollment</th><th>Name</th><th>Programme</th><th>Marks</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Modal for Entering Marks -->
+<div class="modal-overlay" id="marksModal">
+  <div class="modal-content" style="max-width:400px;">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Enter Marks</div>
+      <button class="modal-close" onclick="closeModal('marksModal')">&times;</button>
+    </div>
+    <div id="returnedWarning" class="flash flash-danger" style="display:none; margin-bottom:15px;"></div>
+    <p id="modalStudentName" style="font-weight:bold; margin-bottom:15px;"></p>
+    
+    <label class="form-label">Marks (<span id="maxMarksLabel"></span>)</label>
+    <input type="number" id="marksInput" class="form-control" step="0.01">
+    
+    <div style="display:flex; gap:10px; margin-top:20px;">
+      <button id="btnDraft" class="btn-primary" style="background:#64748B; flex:1;" onclick="saveMarks('DRAFT')">Save Draft</button>
+      <button id="btnSubmit" class="btn-primary" style="flex:1;" onclick="saveMarks('SUBMIT')">Submit</button>
+    </div>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script src="api.js"></script>
+<script src="auth.js"></script>
+<script src="dashboard.js"></script>
+<script>
+  let currentStudentId = null;
+  let currentCategory = null;
+
+  const originalInit = initDashboard;
+  initDashboard = async function(role) {
+      await originalInit(role);
+      if (role === "faculty") {
+          const user = currentUser();
+          currentCategory = user.role; 
+      }
+  };
+
+  function openMarksModal(id, name, marks, status, reason) {
+    currentStudentId = id;
+    document.getElementById("modalStudentName").textContent = name;
+    document.getElementById("marksInput").value = (marks && marks !== 'null') ? marks : "";
+    
+    const max = currentCategory === "INTERNAL" ? 300 : 100;
+    document.getElementById("marksInput").max = max;
+    document.getElementById("maxMarksLabel").textContent = "out of " + max;
+
+    const isLocked = status === "APPROVED" || status === "LOCKED" || status === "SUBMITTED";
+    document.getElementById("marksInput").disabled = isLocked;
+    document.getElementById("btnDraft").disabled = isLocked;
+    document.getElementById("btnSubmit").disabled = isLocked;
+    
+    const warn = document.getElementById("returnedWarning");
+    if (status === "RETURNED" && reason) {
+        warn.style.display = "block";
+        warn.textContent = "TIC Comment: " + reason;
+    } else {
+        warn.style.display = "none";
+    }
+    document.getElementById("marksModal").classList.add("active");
+  }
+
+  async function saveMarks(action) {
+    const val = document.getElementById("marksInput").value;
+    if (val === "") return alert("Please enter marks");
+    
+    const res = await apiFetch(`/faculty/marks/${currentStudentId}`, {
+      method: "POST",
+      body: { marks_value: val, action: action }
+    });
+    
+    if (res.ok) {
+      closeModal('marksModal');
+      initDashboard("faculty"); 
+    } else {
+      alert(res.data.error);
+    }
+  }
+  
+  initDashboard("faculty");
+</script>
+</body>
+</html>

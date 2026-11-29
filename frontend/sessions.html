@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sessions — SOL Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="app-body">
+<header class="topbar">
+  <div class="topbar-left">
+    <button class="mobile-toggle" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+    <div class="brand"><span class="brand-mark">SOL</span><div><div class="brand-title">Dissertation Marks Portal</div><div class="brand-sub">University of Delhi · CDOE</div></div></div>
+  </div>
+  <div class="topbar-right">
+    <span class="role-badge">TIC</span>
+    <span class="user-name" id="userName"></span>
+    <a href="profile.html" class="topbar-link">Profile</a>
+    <a href="#" class="topbar-link logout" onclick="logout();return false;">Sign out</a>
+  </div>
+</header>
+<div class="layout">
+  <aside class="sidebar">
+    <nav>
+      <a href="admin.html">Dashboard</a>
+      <a href="sessions.html" class="active">Academic Sessions</a>
+      <a href="students.html">Students</a>
+      <a href="faculty_admin.html">Faculty</a>
+      <a href="allocation_admin.html">Student Allocation</a>
+      <a href="review_admin.html">Review &amp; Approval</a>
+      <a href="reports.html">Reports</a>
+      <a href="audit_admin.html">Audit Logs</a>
+    </nav>
+  </aside>
+  <main class="content">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h2 class="page-title" style="margin:0;">Academic Sessions</h2>
+      <button class="btn-primary" onclick="document.getElementById('sessionModal').classList.add('active')">Create Session</button>
+    </div>
+    <div class="card-panel mt-4">
+      <div class="table-responsive">
+        <table class="data-table" id="sessionsTable">
+          <thead><tr><th>Session Name</th><th>Start Date</th><th>End Date</th><th>Status</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+<div class="modal-overlay" id="sessionModal">
+  <div class="modal-content" style="max-width:400px;">
+    <div class="modal-header"><div class="modal-title">New Session</div><button class="modal-close" onclick="document.getElementById('sessionModal').classList.remove('active')">&times;</button></div>
+    <form onsubmit="createSession(event)">
+      <label class="form-label">Session Name (e.g. 2026-27)</label><input class="form-control" id="sName" required>
+      <label class="form-label mt-3">Start Date</label><input type="date" class="form-control" id="sStart" required>
+      <label class="form-label mt-3">End Date</label><input type="date" class="form-control" id="sEnd" required>
+      <button type="submit" class="btn-primary w-100 mt-4">Create</button>
+    </form>
+  </div>
+</div>
+<script src="config.js"></script><script src="api.js"></script><script src="auth.js"></script>
+<script>
+  async function loadSessions() {
+    const res = await apiFetch("/admin/sessions");
+    if(res.ok) document.querySelector("#sessionsTable tbody").innerHTML = res.data.map(s => `<tr><td><strong>${s.session_name}</strong></td><td>${s.start_date}</td><td>${s.end_date}</td><td><span class="status-pill status-approved">Active</span></td></tr>`).join("");
+  }
+  async function createSession(e) {
+    e.preventDefault();
+    const res = await apiFetch("/admin/sessions", { method: "POST", body: { session_name: document.getElementById("sName").value, start_date: document.getElementById("sStart").value, end_date: document.getElementById("sEnd").value }});
+    if(res.ok) { document.getElementById('sessionModal').classList.remove('active'); loadSessions(); } else alert(res.data.error);
+  }
+  const u = guard(["TIC"]); if(u) { document.getElementById("userName").textContent = u.full_name; loadSessions(); }
+</script></body></html>

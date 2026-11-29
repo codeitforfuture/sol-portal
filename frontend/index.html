@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sign in — SOL Dissertation Portal</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="auth-shell">
+  <div class="login-card">
+    <div class="login-header">
+      <div class="brand-mark big">SOL</div>
+      <h1>Dissertation Marks Portal</h1>
+      <p>School of Open Learning · University of Delhi</p>
+    </div>
+    <form id="loginForm" novalidate>
+      <label class="form-label" for="email">Email</label>
+      <input class="form-control" id="email" type="email" placeholder="you@sol.du.ac.in" required autofocus />
+      <label class="form-label mt-3" for="password">Password</label>
+      <input class="form-control" id="password" type="password" placeholder="••••••••" required />
+      <div class="form-error" id="loginError"></div>
+      <button id="loginBtn" type="submit" class="btn-primary w-100 mt-4">Sign In</button>
+    </form>
+    <p class="login-foot">Authorised users only. All activity is logged.</p>
+  </div>
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>
